@@ -1,0 +1,18 @@
+{
+  "name": "SalesFlow - Giro Visite & Target",
+  "short_name": "SalesFlow",
+  "description": "Gestione giro visite giornaliero Lunedì-Sabato con visite extra occasionali e report WhatsApp/CSV.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

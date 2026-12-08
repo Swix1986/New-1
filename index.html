@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SalesFlow - Giro Visite & Target</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0d0d0d;
+      --surface-elevated: #161616;
+      --border: #262626;
+      --red: #E30613;
+      --red-dark: #9e040d;
+      --white: #FFFFFF;
+      --gray: #9ca3af;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--white);
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--red);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .date-picker-wrap input[type="date"] {
+      background: var(--surface-elevated);
+      color: var(--white);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color-scheme: dark;
+    }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .day-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--gray);
+      padding: 7px 2px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .day-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+
+    .container {
+      padding: 12px 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Dashboard Riepilogo */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--gray);
+      margin-top: 2px;
+    }
+
+    .kpi-value.accent { color: var(--red); }
+    .kpi-value.ok { color: var(--green); }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gray);
+    }
+
+    .btn-small {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* Card Cliente */
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .client-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .client-card.visited {
+      border-left: 3px solid var(--green);
+    }
+
+    .client-card.extra-card {
+      border: 1px dashed var(--red);
+      background: #0f0405;
+    }
+
+    .client-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .client-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-tier {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--white);
+    }
+
+    .badge-extra {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--red);
+      color: var(--white);
+      letter-spacing: 0.5px;
+    }
+
+    .client-meta {
+      font-size: 11px;
+      color: var(--gray);
+      margin-top: 2px;
+    }
+
+    .client-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .amount-input-wrap span {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .amount-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 7px 8px 7px 22px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .amount-input:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    .btn-check {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--gray);
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-check.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000000;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: 1px solid #3f1518;
+      color: var(--red);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Tasto + Visita Extra */
+    .btn-add-extra {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      background: transparent;
+      border: 1.5px dashed var(--red);
+      border-radius: 10px;
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-add-extra:active {
+      background: rgba(227, 6, 19, 0.18);
+    }
+
+    /* Bottom Bar Azioni */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.95);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .btn-action {
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--white);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-action.primary {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal p.sub {
+      font-size: 12px;
+      color: var(--gray);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--gray);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: 9px 10px;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-badge">SALESFLOW</span>
+        <h1>Giro Visite</h1>
+      </div>
+      <div class="date-picker-wrap">
+        <input type="date" id="currentDate" />
+      </div>
+    </div>
+    <div class="days-bar" id="daysBar">
+      <button class="day-btn" data-day="1">LUN</button>
+      <button class="day-btn" data-day="2">MAR</button>
+      <button class="day-btn" data-day="3">MER</button>
+      <button class="day-btn" data-day="4">GIO</button>
+      <button class="day-btn" data-day="5">VEN</button>
+      <button class="day-btn" data-day="6">SAB</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Riepilogo Giornaliero -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Netto Giorno</div>
+        <div class="kpi-value ok" id="kpiRevenue">€ 0,00</div>
+        <div class="kpi-sub" id="kpiTargetSub">Target: € 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Giro Fisso</div>
+        <div class="kpi-value" id="kpiFixedVisits">0 / 0</div>
+        <div class="kpi-sub" id="kpiFixedSub">0% completato</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Visite Extra</div>
+        <div class="kpi-value accent" id="kpiExtraVisits">+0</div>
+        <div class="kpi-sub" id="kpiExtraRev">€ 0,00 extra</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title" id="dayTitle">Clienti del Giro</span>
+      <button class="btn-small" id="btnAddFixedClient">+ Cliente Fisso</button>
+    </div>
+
+    <div class="client-list" id="clientList"></div>
+
+    <!-- Tasto rapido Visita Extra Occasionale -->
+    <button class="btn-add-extra" id="btnOpenExtraModal">
+      <span>+ Visita Extra (Passaggio Occasionale)</span>
+    </button>
+  </main>
+
+  <div class="bottom-bar">
+    <button class="btn-action" id="btnExportCSV">Esporta CSV</button>
+    <button class="btn-action primary" id="btnShareWA">Report WhatsApp</button>
+    <button class="btn-action" id="btnResetDay">Azzera Data</button>
+  </div>
+
+  <!-- Modal Visita Extra Occasionale -->
+  <div class="modal-backdrop" id="extraModal">
+    <div class="modal">
+      <h2><span class="badge-extra">EXTRA</span> Nuova Visita Occasionale</h2>
+      <p class="sub">Registrata solo per la data selezionata. Non modifica il giro fisso settimanale.</p>
+      <div class="form-group">
+        <label>Cliente / Punto Vendita</label>
+        <input type="text" id="extraName" class="form-control" list="allClientsDatalist" placeholder="Es. Bar Centrale (o cerca in anagrafica)..." autocomplete="off" />
+        <datalist id="allClientsDatalist"></datalist>
+      </div>
+      <div class="form-group">
+        <label>Fascia / Classificazione</label>
+        <select id="extraTier" class="form-control">
+          <option value="Fuori Target">Fuori Target (Occasionale)</option>
+          <option value="A">Fascia A</option>
+          <option value="B">Fascia B</option>
+          <option value="C">Fascia C</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Importo Netto Venduto (€)</label>
+        <input type="number" id="extraAmount" class="form-control" step="0.01" min="0" placeholder="0.00" />
+      </div>
+      <div class="form-group">
+        <label>Note / Promo (es. Gara Banco, Ripasso)</label>
+        <input type="text" id="extraNote" class="form-control" placeholder="Opzionale..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-action" id="btnCancelExtra">Annulla</button>
+        <button class="btn-action primary" id="btnSaveExtra">Salva Visita Extra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Aggiungi Cliente Fisso al Giro -->
+  <div class="modal-backdrop" id="fixedModal">
+    <div class="modal">
+      <h2>Nuovo Cliente Fisso</h2>
+      <p class="sub">Verrà aggiunto stabilmente al giro di questo giorno della settimana.</p>
+      <div class="form-group">
+        <label>Nome Punto Vendita</label>
+        <input type="text" id="fixedName" class="form-control" placeholder="Es. Bar Sport - Casagiove" />
+      </div>
+      <div class="form-group">
+        <label>Fascia Cliente</label>
+        <select id="fixedTier" class="form-control">
+          <option value="A">Fascia A</option>
+          <option value="B" selected>Fascia B</option>
+          <option value="C">Fascia C</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quota Target (€)</label>
+        <input type="number" id="fixedQuota" class="form-control" step="1" min="0" value="80" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-action" id="btnCancelFixed">Annulla</button>
+        <button class="btn-action primary" id="btnSaveFixed">Aggiungi al Giro</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAY_NAMES = {
+      1: "Lunedì",
+      2: "Martedì",
+      3: "Mercoledì",
+      4: "Giovedì",
+      5: "Venerdì",
+      6: "Sabato"
+    };
+
+    const STORAGE_KEY_ROUTES = "salesflow_fixed_routes_v1";
+    const STORAGE_KEY_LOGS = "salesflow_daily_logs_v1";
+
+    // Dati iniziali di esempio per primo avvio
+    const DEFAULT_ROUTES = {
+      1: [
+        { id: "c1", name: "Bar Centrale - Casagiove", tier: "A", quota: 120 },
+        { id: "c2", name: "Tabacchi Corso", tier: "B", quota: 80 },
+        { id: "c3", name: "Minimarket Via Nazionale", tier: "C", quota: 50 }
+      ],
+      2: [
+        { id: "c4", name: "Gran Caffè - S. Maria C.V.", tier: "A", quota: 150 },
+        { id: "c5", name: "Bar Stazione", tier: "B", quota: 85 }
+      ],
+      3: [
+        { id: "c6", name: "Bar Vittoria - Casapulla", tier: "A", quota: 110 },
+        { id: "c7", name: "Alimentari Rossi", tier: "C", quota: 45 }
+      ],
+      4: [
+        { id: "c8", name: "Lounge Bar Duomo", tier: "A", quota: 140 }
+      ],
+      5: [
+        { id: "c9", name: "Bar Paradiso", tier: "B", quota: 90 }
+      ],
+      6: [
+        { id: "c10", name: "Caffetteria Sabato", tier: "B", quota: 75 }
+      ]
+    };
+
+    let fixedRoutes = JSON.parse(localStorage.getItem(STORAGE_KEY_ROUTES)) || DEFAULT_ROUTES;
+    let dailyLogs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS)) || {};
+
+    const dateInput = document.getElementById("currentDate");
+    const today = new Date();
+    dateInput.value = today.toISOString().split("T")[0];
+
+    let selectedDay = today.getDay() === 0 ? 1 : today.getDay();
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY_ROUTES, JSON.stringify(fixedRoutes));
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs));
+    }
+
+    function getDayLog(dateStr) {
+      if (!dailyLogs[dateStr]) {
+        dailyLogs[dateStr] = {
+          fixed: {}, // { clientId: { visited: bool, amount: number } }
+          extras: [] // [{ id, name, tier, amount, note }]
+        };
+      }
+      return dailyLogs[dateStr];
+    }
+
+    function formatEuro(val) {
+      return "€ " + Number(val || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateDatalist() {
+      const dl = document.getElementById("allClientsDatalist");
+      dl.innerHTML = "";
+      const seen = new Set();
+      Object.values(fixedRoutes).forEach(list => {
+        list.forEach(c => {
+          if (!seen.has(c.name)) {
+            seen.add(c.name);
+            const opt = document.createElement("option");
+            opt.value = c.name;
+            opt.label = `Fascia ${c.tier}`;
+            dl.appendChild(opt);
+          }
+        });
+      });
+    }
+
+    function render() {
+      const dateStr = dateInput.value;
+      const log = getDayLog(dateStr);
+      const clients = fixedRoutes[selectedDay] || [];
+
+      // Aggiorna bottoni giorno
+      document.querySelectorAll(".day-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.day) === selectedDay);
+      });
+
+      document.getElementById("dayTitle").textContent = `Giro ${DAY_NAMES[selectedDay]} (${dateStr})`;
+
+      const listEl = document.getElementById("clientList");
+      listEl.innerHTML = "";
+
+      let totalFixedRev = 0;
+      let totalTarget = 0;
+      let visitedFixedCount = 0;
+
+      // Render Clienti Fissi del Giorno
+      clients.forEach(client => {
+        const entry = log.fixed[client.id] || { visited: false, amount: 0 };
+        totalTarget += Number(client.quota || 0);
+        if (entry.visited) visitedFixedCount++;
+        totalFixedRev += Number(entry.amount || 0);
+
+        const card = document.createElement("div");
+        card.className = "client-card" + (entry.visited ? " visited" : "");
+        card.innerHTML = `
+          <div class="client-top">
+            <div>
+              <div class="client-name">
+                ${client.name}
+                <span class="badge-tier">Fascia ${client.tier}</span>
+              </div>
+              <div class="client-meta">Quota target: ${formatEuro(client.quota)}</div>
+            </div>
+            <button class="btn-del" title="Rimuovi dal giro fisso" data-del-fixed="${client.id}">✕</button>
+          </div>
+          <div class="client-controls">
+            <div class="amount-input-wrap">
+              <span>€</span>
+              <input type="number" step="0.01" min="0" class="amount-input"
+                data-fixed-amount="${client.id}"
+                value="${entry.amount > 0 ? entry.amount : ""}"
+                placeholder="0.00" />
+            </div>
+            <button class="btn-check ${entry.visited ? "active" : ""}" data-fixed-visit="${client.id}">
+              ${entry.visited ? "✓ Visitato" : "Segna Visita"}
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // Render Visite Extra Occasionali (solo per questa data!)
+      let totalExtraRev = 0;
+      log.extras.forEach(extra => {
+        totalExtraRev += Number(extra.amount || 0);
+        const card = document.createElement("div");
+        card.className = "client-card extra-card visited";
+        card.innerHTML = `
+          <div class="client-top">
+            <div>
+              <div class="client-name">
+                ${extra.name}
+                <span class="badge-extra">EXTRA</span>
+                <span class="badge-tier">${extra.tier}</span>
+              </div>
+              <div class="client-meta">Passaggio occasionale${extra.note ? " • " + extra.note : ""}</div>
+            </div>
+            <button class="btn-del" title="Elimina visita extra" data-del-extra="${extra.id}">✕</button>
+          </div>
+          <div class="client-controls">
+            <div class="amount-input-wrap">
+              <span>€</span>
+              <input type="number" step="0.01" min="0" class="amount-input"
+                data-extra-amount="${extra.id}"
+                value="${extra.amount > 0 ? extra.amount : ""}"
+                placeholder="0.00" />
+            </div>
+            <span class="btn-check active">✓ Occasionale</span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // Aggiorna KPI
+      const grandTotalRev = totalFixedRev + totalExtraRev;
+      document.getElementById("kpiRevenue").textContent = formatEuro(grandTotalRev);
+      document.getElementById("kpiTargetSub").textContent = `Target: ${formatEuro(totalTarget)}`;
+
+      document.getElementById("kpiFixedVisits").textContent = `${visitedFixedCount} / ${clients.length}`;
+      const pct = clients.length > 0 ? Math.round((visitedFixedCount / clients.length) * 100) : 0;
+      document.getElementById("kpiFixedSub").textContent = `${pct}% giro fisso`;
+
+      document.getElementById("kpiExtraVisits").textContent = `+${log.extras.length}`;
+      document.getElementById("kpiExtraRev").textContent = `${formatEuro(totalExtraRev)} extra`;
+
+      bindCardEvents();
+    }
+
+    function bindCardEvents() {
+      const dateStr = dateInput.value;
+      const log = getDayLog(dateStr);
+
+      document.querySelectorAll("[data-fixed-amount]").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const id = e.target.dataset.fixedAmount;
+          const val = parseFloat(e.target.value) || 0;
+          if (!log.fixed[id]) log.fixed[id] = { visited: false, amount: 0 };
+          log.fixed[id].amount = val;
+          if (val > 0) log.fixed[id].visited = true;
+          saveAll();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-fixed-visit]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = e.target.dataset.fixedVisit;
+          if (!log.fixed[id]) log.fixed[id] = { visited: false, amount: 0 };
+          log.fixed[id].visited = !log.fixed[id].visited;
+          saveAll();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-del-fixed]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = e.target.dataset.delFixed;
+          if (confirm("Rimuovere questo cliente dal giro fisso settimanale?")) {
+            fixedRoutes[selectedDay] = fixedRoutes[selectedDay].filter(c => c.id !== id);
+            saveAll();
+            render();
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-extra-amount]").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const id = e.target.dataset.extraAmount;
+          const item = log.extras.find(x => x.id === id);
+          if (item) {
+            item.amount = parseFloat(e.target.value) || 0;
+            saveAll();
+            render();
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-del-extra]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = e.target.dataset.delExtra;
+          log.extras = log.extras.filter(x => x.id !== id);
+          saveAll();
+          render();
+        });
+      });
+    }
+
+    // Cambio giorno settimana
+    document.querySelectorAll(".day-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedDay = Number(btn.dataset.day);
+        render();
+      });
+    });
+
+    // Cambio data calendario
+    dateInput.addEventListener("change", () => {
+      const d = new Date(dateInput.value + "T12:00:00");
+      if (!isNaN(d)) {
+        const dow = d.getDay();
+        if (dow >= 1 && dow <= 6) selectedDay = dow;
+      }
+      render();
+    });
+
+    // Autocompilazione fascia se cliente extra già presente in anagrafica
+    document.getElementById("extraName").addEventListener("input", (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      if (!val) return;
+      for (const list of Object.values(fixedRoutes)) {
+        const match = list.find(c => c.name.toLowerCase() === val);
+        if (match) {
+          document.getElementById("extraTier").value = match.tier;
+          break;
+        }
+      }
+    });
+
+    // Gestione Modal Visita Extra
+    const extraModal = document.getElementById("extraModal");
+    document.getElementById("btnOpenExtraModal").addEventListener("click", () => {
+      updateDatalist();
+      document.getElementById("extraName").value = "";
+      document.getElementById("extraTier").value = "Fuori Target";
+      document.getElementById("extraAmount").value = "";
+      document.getElementById("extraNote").value = "";
+      extraModal.classList.add("open");
+      document.getElementById("extraName").focus();
+    });
+
+    document.getElementById("btnCancelExtra").addEventListener("click", () => {
+      extraModal.classList.remove("open");
+    });
+
+    document.getElementById("btnSaveExtra").addEventListener("click", () => {
+      const name = document.getElementById("extraName").value.trim();
+      if (!name) {
+        alert("Inserisci il nome del cliente o punto vendita.");
+        return;
+      }
+      const tier = document.getElementById("extraTier").value;
+      const amount = parseFloat(document.getElementById("extraAmount").value) || 0;
+      const note = document.getElementById("extraNote").value.trim();
+
+      const log = getDayLog(dateInput.value);
+      log.extras.push({
+        id: "ext_" + Date.now(),
+        name,
+        tier,
+        amount,
+        note
+      });
+
+      saveAll();
+      extraModal.classList.remove("open");
+      render();
+    });
+
+    // Gestione Modal Cliente Fisso
+    const fixedModal = document.getElementById("fixedModal");
+    document.getElementById("btnAddFixedClient").addEventListener("click", () => {
+      document.getElementById("fixedName").value = "";
+      fixedModal.classList.add("open");
+      document.getElementById("fixedName").focus();
+    });
+
+    document.getElementById("btnCancelFixed").addEventListener("click", () => {
+      fixedModal.classList.remove("open");
+    });
+
+    document.getElementById("btnSaveFixed").addEventListener("click", () => {
+      const name = document.getElementById("fixedName").value.trim();
+      if (!name) return;
+      const tier = document.getElementById("fixedTier").value;
+      const quota = parseFloat(document.getElementById("fixedQuota").value) || 0;
+
+      if (!fixedRoutes[selectedDay]) fixedRoutes[selectedDay] = [];
+      fixedRoutes[selectedDay].push({
+        id: "fix_" + Date.now(),
+        name,
+        tier,
+        quota
+      });
+
+      saveAll();
+      fixedModal.classList.remove("open");
+      render();
+    });
+
+    // Report WhatsApp
+    document.getElementById("btnShareWA").addEventListener("click", () => {
+      const dateStr = dateInput.value;
+      const log = getDayLog(dateStr);
+      const clients = fixedRoutes[selectedDay] || [];
+
+      let fixedVisited = 0;
+      let fixedRev = 0;
+      let lines = [];
+
+      clients.forEach(c => {
+        const entry = log.fixed[c.id] || { visited: false, amount: 0 };
+        if (entry.visited) fixedVisited++;
+        fixedRev += Number(entry.amount || 0);
+        if (entry.visited || entry.amount > 0) {
+          lines.push(`• ${c.name} [${c.tier}]: ${formatEuro(entry.amount)}`);
+        }
+      });
+
+      let extraRev = 0;
+      let extraLines = [];
+      log.extras.forEach(ex => {
+        extraRev += Number(ex.amount || 0);
+        extraLines.push(`• [EXTRA] ${ex.name} (${ex.tier}): ${formatEuro(ex.amount)}${ex.note ? " - " + ex.note : ""}`);
+      });
+
+      const totalRev = fixedRev + extraRev;
+      let msg = `*REPORT GIRO VISITE - ${DAY_NAMES[selectedDay].toUpperCase()} (${dateStr})*
+
+`;
+      msg += `✅ *Giro Fisso:* ${fixedVisited}/${clients.length} (${formatEuro(fixedRev)})
+`;
+      msg += `⚡ *Visite Extra:* +${log.extras.length} (${formatEuro(extraRev)})
+`;
+      msg += `💰 *TOTALE NETTO:* ${formatEuro(totalRev)}
+
+`;
+
+      if (lines.length) {
+        msg += `*Dettaglio Giro Fisso:*
+${lines.join("
+")}
+
+`;
+      }
+      if (extraLines.length) {
+        msg += `*Dettaglio Visite Extra (Occasionali):*
+${extraLines.join("
+")}
+`;
+      }
+
+      const url = "https://wa.me/?text=" + encodeURIComponent(msg);
+      window.open(url, "_blank");
+    });
+
+    // Esporta CSV
+    document.getElementById("btnExportCSV").addEventListener("click", () => {
+      const dateStr = dateInput.value;
+      const log = getDayLog(dateStr);
+      const clients = fixedRoutes[selectedDay] || [];
+
+      let rows = [["Data", "Giorno", "Tipo Visita", "Cliente", "Fascia", "Visitato", "Importo Netto (€)", "Note"]];
+
+      clients.forEach(c => {
+        const entry = log.fixed[c.id] || { visited: false, amount: 0 };
+        rows.push([
+          dateStr,
+          DAY_NAMES[selectedDay],
+          "Giro Fisso",
+          `"${c.name.replace(/"/g, '""')}"`,
+          c.tier,
+          entry.visited ? "SI" : "NO",
+          Number(entry.amount || 0).toFixed(2),
+          ""
+        ]);
+      });
+
+      log.extras.forEach(ex => {
+        rows.push([
+          dateStr,
+          DAY_NAMES[selectedDay],
+          "EXTRA Occasionale",
+          `"${ex.name.replace(/"/g, '""')}"`,
+          ex.tier,
+          "SI",
+          Number(ex.amount || 0).toFixed(2),
+          `"${(ex.note || "").replace(/"/g, '""')}"`
+        ]);
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8,﻿" + rows.map(r => r.join(";")).join("
+");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `SalesFlow_${dateStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // Azzera dati della singola data
+    document.getElementById("btnResetDay").addEventListener("click", () => {
+      const dateStr = dateInput.value;
+      if (confirm(`Vuoi azzerare gli importi e le visite extra registrate solo per il ${dateStr}?`)) {
+        delete dailyLogs[dateStr];
+        saveAll();
+        render();
+      }
+    });
+
+    // Registrazione Service Worker per uso offline
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
